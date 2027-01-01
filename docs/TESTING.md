@@ -1,4 +1,4 @@
-# 🧪 Testing — NexusHR Backend
+# 🧪 Testing — Dawam Backend
 
 This file explains the whole testing setup: four layers (Unit · Integration · E2E · Load),
 how to run each layer, how the environment is isolated from the development database, the data building tools,
