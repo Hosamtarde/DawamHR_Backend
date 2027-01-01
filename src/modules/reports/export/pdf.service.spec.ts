@@ -79,7 +79,8 @@ describe('PdfService', () => {
     expect(html).toContain('2026-11-30 10:15');
     expect(html).toContain('1,234.50 ₪');
     expect(html).toContain('—'); // empty money cell
-    expect(html).toContain('<svg');
+    expect(html).toContain('<img src="data:image/png;base64,');
+    expect(html).toContain('alt="Dawam HR Management System"');
   });
 
   it('shows the empty state when there are no rows', async () => {

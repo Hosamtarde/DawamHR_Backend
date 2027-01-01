@@ -34,7 +34,7 @@ export class PdfService implements OnModuleDestroy {
           <div style="width:100%;font-size:8px;color:#6B7A91;padding:0 12mm;
                       font-family:Tahoma,Arial,sans-serif;display:flex;
                       justify-content:space-between;">
-            <span>NexusHR</span>
+            <span>Dawam HR Management System</span>
             <span><span class="pageNumber"></span> / <span class="totalPages"></span></span>
           </div>`,
       });
@@ -77,14 +77,12 @@ export class PdfService implements OnModuleDestroy {
     }
 
     if (!this.logo) {
-      this.logo = readFileSync(
-        join(__dirname, 'assets', 'nexushr-logo.svg'),
-        'utf8',
-      );
+      const image = readFileSync(join(__dirname, 'assets', 'dawam-logo.png'));
+      this.logo = `data:image/png;base64,${image.toString('base64')}`;
     }
 
     return this.template({
-      logoSvg: this.logo,
+      logoSrc: this.logo,
       title: report.title,
       period: `${report.period.from} — ${report.period.to}`,
       generatedAt: report.generatedAt.slice(0, 16).replace('T', ' '),
