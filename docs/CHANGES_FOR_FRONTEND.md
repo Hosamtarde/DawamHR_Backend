@@ -8,7 +8,7 @@
 
 | Field | Type | Meaning |
 |---|---|---|
-| `assignees` | array of `{ user_id, first_name, last_name, profile_image }` | Everyone the task is assigned to, ordered by `user_id`. `[]` when nobody is assigned. `profile_image` can be `null` |
+| `assignees` | array of `{ user_id, first_name, last_name, profile_image, completion_percentage, assigned_at }` | Everyone the task is assigned to, ordered by `user_id`. `[]` when nobody is assigned. `profile_image` can be `null`. `completion_percentage` is that person's own progress (whole number, 0 to 100) and `assigned_at` is when they were assigned (ISO date-time) |
 | `progress` | number, 0 to 100 | The average progress of the assignees, rounded to one decimal like `avgCompletion` in the tasks report. `0` when nobody is assigned |
 
 ## Status codes and messages

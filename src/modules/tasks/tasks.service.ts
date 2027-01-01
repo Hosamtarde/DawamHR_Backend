@@ -269,6 +269,7 @@ export class TasksService {
         task_id: true,
         user_id: true,
         completion_percentage: true,
+        assigned_at: true,
         user: {
           user_id: true,
           first_name: true,
@@ -293,11 +294,13 @@ export class TasksService {
       const assignments = byTask.get(task.task_id) ?? [];
       return {
         ...task,
-        assignees: assignments.map(({ user }) => ({
-          user_id: user.user_id,
-          first_name: user.first_name,
-          last_name: user.last_name,
-          profile_image: user.profile_image ?? null,
+        assignees: assignments.map((row) => ({
+          user_id: row.user.user_id,
+          first_name: row.user.first_name,
+          last_name: row.user.last_name,
+          profile_image: row.user.profile_image ?? null,
+          completion_percentage: Number(row.completion_percentage),
+          assigned_at: row.assigned_at,
         })),
         progress: averageProgress(
           assignments.map((row) => Number(row.completion_percentage)),

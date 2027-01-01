@@ -19,6 +19,7 @@ describe('TasksService', () => {
     task_id: number;
     user_id: number;
     completion_percentage: number;
+    assigned_at: Date;
     user: Record<string, unknown>;
   }[];
   let deleted: [string, unknown][];
@@ -35,6 +36,8 @@ describe('TasksService', () => {
     task_status: TaskStatus.TODO,
   };
 
+  const assignedAt = new Date('2026-11-02T08:30:00.000Z');
+
   const assignment = (
     userId: number,
     completion = 0,
@@ -43,6 +46,7 @@ describe('TasksService', () => {
     task_id: taskId,
     user_id: userId,
     completion_percentage: completion,
+    assigned_at: assignedAt,
     user: {
       user_id: userId,
       first_name: `First${userId}`,
@@ -51,11 +55,13 @@ describe('TasksService', () => {
     },
   });
 
-  const person = (userId: number) => ({
+  const person = (userId: number, completion = 0) => ({
     user_id: userId,
     first_name: `First${userId}`,
     last_name: `Last${userId}`,
     profile_image: userId === 7 ? 'seven.png' : null,
+    completion_percentage: completion,
+    assigned_at: assignedAt,
   });
 
   beforeEach(() => {
@@ -293,8 +299,8 @@ describe('TasksService', () => {
         })),
       ).toEqual([
         { task_id: 6, people: [], progress: 0 },
-        { task_id: 5, people: [person(9)], progress: 100 },
-        { task_id: 4, people: [person(7), person(8)], progress: 62.5 },
+        { task_id: 5, people: [person(9, 100)], progress: 100 },
+        { task_id: 4, people: [person(7, 60), person(8, 65)], progress: 62.5 },
       ]);
       expect(assigned.find).toHaveBeenCalledTimes(1);
       expect(assigned.find.mock.calls[0][0]).toMatchObject({
@@ -324,7 +330,7 @@ describe('TasksService', () => {
       assignees = [assignment(7, 100), assignment(8, 25)];
       await expect(service.findOne(4, 1, Role.HR_ADMIN)).resolves.toEqual({
         ...task,
-        assignees: [person(7), person(8)],
+        assignees: [person(7, 100), person(8, 25)],
         progress: 62.5,
       });
     });

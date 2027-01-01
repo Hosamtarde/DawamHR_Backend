@@ -2,6 +2,7 @@ import { createE2eContext, E2eContext, settle } from '../support/app-factory';
 import { cleanDatabase } from '../support/database';
 import { Factory, Org, SeededUser } from '../support/factories';
 import { Api, data, message } from '../support/e2e';
+import { AssignedTaskEntity } from '../../src/modules/tasks/assigned-task.entity';
 import { NotificationType, TaskStatus } from '../../src/common/enums/enums';
 
 describe('Tasks (e2e)', () => {
@@ -237,11 +238,15 @@ describe('Tasks (e2e)', () => {
     let outsiderTaskId: number;
     let unassignedId: number;
 
-    const person = (user: SeededUser) => ({
+    const person = (user: SeededUser, completion: number) => ({
       user_id: user.user_id,
       first_name: user.first_name,
       last_name: user.last_name,
       profile_image: null,
+      completion_percentage: completion,
+      assigned_at: expect.stringMatching(
+        /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/,
+      ) as string,
     });
 
     const listFor = async (user: SeededUser) =>
@@ -275,7 +280,7 @@ describe('Tasks (e2e)', () => {
 
     it('shows every assignee and the average to HR, the manager and an assignee', async () => {
       const expected = {
-        assignees: [person(org.employee), person(org.employee2)],
+        assignees: [person(org.employee, 60), person(org.employee2, 65)],
         progress: 62.5,
       };
       for (const user of [org.hr, org.manager, org.employee]) {
@@ -302,9 +307,22 @@ describe('Tasks (e2e)', () => {
       expect(data(detail)).toMatchObject(expected);
     });
 
+    it('returns the stored assignment date', async () => {
+      const stored = await ctx.dataSource
+        .getRepository(AssignedTaskEntity)
+        .findOneByOrFail({
+          task_id: sharedId,
+          user_id: org.employee.user_id,
+        });
+      const listed = await fromList(org.employee, sharedId);
+      expect(listed?.assignees[0].assigned_at).toBe(
+        stored.assigned_at.toISOString(),
+      );
+    });
+
     it('keeps the scoping of the list', async () => {
       expect(await fromList(org.hr, outsiderTaskId)).toMatchObject({
-        assignees: [person(org.outsider)],
+        assignees: [person(org.outsider, 100)],
         progress: 100,
       });
       expect(await fromList(org.otherManager, outsiderTaskId)).toBeDefined();

@@ -40,6 +40,21 @@ export class TaskAssigneeResponseDto {
 
   @ApiProperty({ type: String, nullable: true })
   profile_image!: string | null;
+
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    maximum: 100,
+    description: 'Progress of this person on the task',
+  })
+  completion_percentage!: number;
+
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    description: 'When this person was assigned to the task',
+  })
+  assigned_at!: Date;
 }
 
 /** A task as returned by the two read endpoints. */
