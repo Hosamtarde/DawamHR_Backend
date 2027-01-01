@@ -13,7 +13,7 @@ describe('detectLanguage', () => {
   });
 
   it('is Arabic for a mixed message with any Arabic character', () => {
-    expect(detectLanguage(`NexusHR ${MARHABA} leave`)).toBe('ar');
+    expect(detectLanguage(`Dawam ${MARHABA} leave`)).toBe('ar');
     expect(detectLanguage('payslip \u0600')).toBe('ar');
     expect(detectLanguage('payslip \u06FF')).toBe('ar');
   });

@@ -215,9 +215,7 @@ describe('Domain events to notifications, mail and chat (integration)', () => {
       .scheduleInterview(application.application_id, {
         interview_at: new Date(Date.now() + 3 * 86_400_000).toISOString(),
       });
-    expect(saved.meeting_url).toMatch(
-      /^https:\/\/meet\.example\.test\/nexushr-/,
-    );
+    expect(saved.meeting_url).toMatch(/^https:\/\/meet\.example\.test\/dawam-/);
     await waitFor(() => {
       const mail = ctx.mails.find((m) => m.template === 'interview-scheduled');
       expect(mail).toMatchObject({ to: application.email });

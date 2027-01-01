@@ -1,7 +1,9 @@
-# Rocket.Chat for NexusHR (notifications and the chatbot).
+# Rocket.Chat for Dawam (notifications and the chatbot).
 # Tested with Rocket.Chat 8.9.0 and MongoDB 8.0.
 # Start: docker compose -f docker-compose.rocketchat.yml up -d
 # Then open http://localhost:3100 and follow the setup guide in README.md.
+# The project name keeps the old product name on purpose: renaming it would
+# create a new empty Mongo volume and the chat data would look lost.
 name: nexushr-rocketchat
 
 services:

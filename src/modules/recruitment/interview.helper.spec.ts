@@ -43,13 +43,13 @@ describe('isFutureInterviewTime', () => {
 
 describe('buildMeetingRoomName', () => {
   it('uses the given suffix', () => {
-    expect(buildMeetingRoomName(12, 'abc')).toBe('nexushr-12-abc');
+    expect(buildMeetingRoomName(12, 'abc')).toBe('dawam-12-abc');
   });
 
   it('adds a random suffix by default', () => {
     const first = buildMeetingRoomName(12);
     const second = buildMeetingRoomName(12);
-    expect(first).toMatch(/^nexushr-12-[0-9a-f]{16}$/);
+    expect(first).toMatch(/^dawam-12-[0-9a-f]{16}$/);
     expect(first).not.toBe(second);
   });
 });

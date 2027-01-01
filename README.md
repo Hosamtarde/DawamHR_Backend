@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="docs/screenshots/nexushr-badge.svg" width="84" alt="NexusHR" />
-&nbsp;&nbsp;&nbsp;&nbsp;
+<img src="docs/brand/dawam-logo.png" width="320" alt="Dawam HR Management System" />
+
 <img src="docs/screenshots/logo.png" width="76" alt="Palestine Polytechnic University" />
 
-# NexusHR
+# Dawam
 
-### Human Resource Management System 
+### Dawam HR Management System
 
 **Graduation Project — Palestine Polytechnic University**
 College of Information Technology and Computer Engineering · Department of IT and Computer Science
@@ -32,11 +32,13 @@ College of Information Technology and Computer Engineering · Department of IT a
 
 ## 📖 About the project
 
-**NexusHR** is a modern human resource management system, designed as a simple, effective and affordable alternative to complex global systems (Workday, SAP SuccessFactors) for small and medium-sized companies.
+**Dawam** is a modern human resource management system, designed as a simple, effective and affordable alternative to complex global systems (Workday, SAP SuccessFactors) for small and medium-sized companies.
 
-The name comes from **Nexus**, a meeting point. That is exactly what the system does: it connects each employee to their department, attendance, leave balance, tasks, reviews and salary. Everything is connected to everything else.
+The name is the Arabic word *dawam*, which means both working hours and continuity. That is what the system is about: it connects each employee to their department, attendance, leave balance, tasks, reviews and salary. Everything is connected to everything else.
 
 The system covers the full employee lifecycle: from applying for a job, to attendance tracking, leave and loans, tasks, performance reviews, real-time notifications, exportable reports, and payroll calculation.
+
+> **Note:** the product was renamed to Dawam. The repository URL still uses the old name (`NexusHR_Backend`).
 
 | | |
 |---|---|
@@ -285,7 +287,7 @@ Applicant  →  Employee  →  Manager  →  HR Admin
 | 13 | **Org Chart** | ✅ | `reports_to` column, recursive queries, cycle prevention, a single root, tree and list views |
 | 14 | **Data Integrity** | ⏳ | Unique constraints, locks, indexes, consistent dates |
 | 15 | **Training Recommendations** | 📋 Planned | Suggest courses from review gaps |
-| 16 | **Chatbot** | ⏳ | The NexusHR assistant answers questions about the user's own data, with the user's permissions, on the website and in Rocket.Chat (a direct message to `chatbot`) |
+| 16 | **Chatbot** | ⏳ | The Dawam assistant answers questions about the user's own data, with the user's permissions, on the website and in Rocket.Chat (a direct message to `chatbot`) |
 
 ---
 
@@ -600,7 +602,7 @@ MAIL_HOST=sandbox.smtp.mailtrap.io
 MAIL_PORT=2525
 MAIL_USER=...
 MAIL_PASS=...
-MAIL_FROM="NexusHR <no-reply@nexushr.local>"
+MAIL_FROM="Dawam <no-reply@nexushr.local>"
 ```
 
 > If they are not set, the system keeps working fully: the email fails quietly and is logged, and the in-app notification is delivered as usual.
@@ -622,9 +624,9 @@ The seed also adds **5 ready-made criteria categories** (work quality, punctuali
 
 ---
 
-## 🤖 Chatbot (the NexusHR assistant)
+## 🤖 Chatbot (the Dawam assistant)
 
-The NexusHR assistant is a ready-made language model (Gemini) with **tool calling**: no training, and the model never touches the database.
+The Dawam assistant is a ready-made language model (Gemini) with **tool calling**: no training, and the model never touches the database.
 
 1. The user sends a question to `POST /chatbot/message` with their own token, or as a direct message to the Rocket.Chat user `chatbot` (see [Connecting the chatbot to Rocket.Chat](#-connecting-the-chatbot-to-rocketchat))
 2. The model picks a tool from the list of the user's role (`chatbot.tools.ts`)
@@ -656,7 +658,7 @@ Employees talk to the assistant inside Rocket.Chat by sending a direct message t
 Employee --DM--> @chatbot (Rocket.Chat)
                      |  Outgoing WebHook: POST <backend>/chatbot/webhook  { token, user_id, channel_id, message_id, text, ... }
                      v
-              NexusHR backend
+              Dawam backend
                 1. checks token == CHATBOT_WEBHOOK_TOKEN, answers 200 at once
                 2. finds the active user whose users.chat_user_id == user_id
                 3. signs a 2-minute access token for that user (role from the database)
@@ -691,7 +693,7 @@ Employee <--reply-- @chatbot
 
 > ⚠️ When Rocket.Chat runs in Docker and the backend runs on the host, the webhook URL must use `host.docker.internal`, not `localhost`: inside the container `localhost` is the container itself.
 
-**Who can use it:** only an employee whose NexusHR account is linked to a Rocket.Chat account (`users.chat_user_id`). The link is made when the employee is created, or at their first login. Anyone else gets a short message telling them to contact HR, and no tool runs. For the demo accounts, run `node scripts/link-demo-chat-accounts.js`. When an account is created or linked, the backend also opens the direct room with `chatbot` (`im.create`), so employees find it in their list; if Rocket.Chat refuses (for example the `bot` role lacks the permission to create direct messages), a warning is logged and nothing else changes. When that room has no message yet (`im.history`), the chatbot posts one short welcome message in English and Arabic, because Rocket.Chat hides an empty direct room from the list; if the history cannot be read, no welcome is sent.
+**Who can use it:** only an employee whose Dawam account is linked to a Rocket.Chat account (`users.chat_user_id`). The link is made when the employee is created, or at their first login. Anyone else gets a short message telling them to contact HR, and no tool runs. For the demo accounts, run `node scripts/link-demo-chat-accounts.js`. When an account is created or linked, the backend also opens the direct room with `chatbot` (`im.create`), so employees find it in their list; if Rocket.Chat refuses (for example the `bot` role lacks the permission to create direct messages), a warning is logged and nothing else changes. When that room has no message yet (`im.history`), the chatbot posts one short welcome message in English and Arabic, because Rocket.Chat hides an empty direct room from the list; if the history cannot be read, no welcome is sent.
 
 **Language of the fixed replies:** the short replies that do not come from the model (not linked, too many messages, still working, too long, busy, error) are in Arabic when the message contains any Arabic character, otherwise in English. The "still working" notice is sent once per running question; further messages sent meanwhile are ignored.
 
@@ -738,7 +740,7 @@ The setup wizard has four steps:
 | User | Roles | Used for |
 |---|---|---|
 | `nexa` | `user`, `bot`, `admin` | Notifications |
-| `chatbot` | `user`, `bot` | The assistant ([chatbot section](#-chatbot-the-nexushr-assistant)) |
+| `chatbot` | `user`, `bot` | The assistant ([chatbot section](#-chatbot-the-dawam-assistant)) |
 
 The New user form already selects the `user` role: keep it, add `bot`, and add `admin` for `nexa`. For the password, use **Set manually**. For both, turn off **Require password change** and **Join default channels**. Choose the passwords yourself; they are never written in this repository.
 
@@ -760,7 +762,7 @@ The New user form already selects the `user` role: keep it, add `bot`, and add `
 |---|---|
 | `ROCKETCHAT_URL` | `http://localhost:3100` |
 | `ROCKETCHAT_TOKEN_SECRET` | Must equal `CREATE_TOKENS_FOR_USERS_SECRET` on the Rocket.Chat server. The compose file does not set it, so leave it empty: `POST /auth/refresh` then returns `chat: null` |
-| `GEMINI_API_KEY` | The language model key (see the [chatbot section](#-chatbot-the-nexushr-assistant)) |
+| `GEMINI_API_KEY` | The language model key (see the [chatbot section](#-chatbot-the-dawam-assistant)) |
 | `CHATBOT_WEBHOOK_TOKEN` | A random string of about 40 characters, also used in step 5 |
 
 Generate `CHATBOT_WEBHOOK_TOKEN` with one of these:
@@ -802,7 +804,7 @@ node scripts/link-demo-chat-accounts.js
 | `401` in the webhook history | The Token of the integration is not the same as `CHATBOT_WEBHOOK_TOKEN` |
 | `503` in the webhook history | `CHATBOT_WEBHOOK_TOKEN` is empty, or the backend was not restarted after `.env` changed |
 | The `chatbot` room does not show up | Rocket.Chat hides an empty direct room until a message arrives; the chatbot sends a welcome message when it can (see [Connecting the chatbot to Rocket.Chat](#-connecting-the-chatbot-to-rocketchat)). Otherwise search for `chatbot` and send the first message |
-| "Not linked" reply | The user never signed in through NexusHR: sign in once on the website, or run `node scripts/link-demo-chat-accounts.js` for the demo accounts |
+| "Not linked" reply | The user never signed in through Dawam: sign in once on the website, or run `node scripts/link-demo-chat-accounts.js` for the demo accounts |
 | Warning that the Site URL is `http://localhost:3100` while you use another port | `ROCKETCHAT_PORT` was changed without `ROCKETCHAT_ROOT_URL`: set both (see step 1) and run `docker compose -f docker-compose.rocketchat.yml up -d` again |
 | The page comes up blank | Restart the whole project, not the `rocketchat` container alone: `docker compose -f docker-compose.rocketchat.yml restart` |
 
@@ -1086,7 +1088,7 @@ src/
 │   │   └── recipients.service.ts      # who must hear this event
 │   └── reports/         # reports
 │       ├── services/       # 7 reports, one file each
-│       ├── export/         # Excel + PDF + template + NexusHR logo
+│       ├── export/         # Excel + PDF + template + Dawam logo
 │       ├── interfaces/     # ReportResult · ReportScope
 │       ├── report-scope.guard.ts
 │       └── report-format.interceptor.ts

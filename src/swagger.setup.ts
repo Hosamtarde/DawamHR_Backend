@@ -1,7 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import { DocumentBuilder, OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
 
-const DESCRIPTION = `Human Resource Management System - Backend API Documentation
+const DESCRIPTION = `Dawam HR Management System - Backend API Documentation
 
 **Authentication.** Get an access token from \`POST /auth/login\` and send it as \`Authorization: Bearer <access_token>\`. Endpoints with a lock need it. The first line of each description says which roles may call the endpoint.
 
@@ -38,14 +38,14 @@ const TAGS: [name: string, description: string][] = [
   ['activity-logs', 'Audit trail of write operations'],
   [
     'chatbot',
-    'The NexusHR assistant, for the signed-in user or through Rocket.Chat',
+    'The Dawam assistant, for the signed-in user or through Rocket.Chat',
   ],
 ];
 
 /** The OpenAPI document, shared by main.ts and the test that checks it. */
 export function createSwaggerDocument(app: INestApplication): OpenAPIObject {
   const builder = new DocumentBuilder()
-    .setTitle('HRMS API')
+    .setTitle('Dawam API')
     .setDescription(DESCRIPTION)
     .setVersion('1.0')
     .addBearerAuth();

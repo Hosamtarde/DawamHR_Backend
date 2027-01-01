@@ -29,7 +29,7 @@ export function buildMeetingRoomName(
   applicationId: number,
   suffix: string = randomBytes(8).toString('hex'),
 ): string {
-  return `nexushr-${applicationId}-${suffix}`;
+  return `dawam-${applicationId}-${suffix}`;
 }
 
 export function buildMeetingUrl(baseUrl: string, roomName: string): string {

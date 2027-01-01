@@ -1,4 +1,4 @@
-# Changelog — HRMS Backend
+# Changelog — Dawam Backend
 
 This file records every change or addition to the code after the first eight modules were merged.
 Each unit of work has a section that explains what changed, why, and what was not done.

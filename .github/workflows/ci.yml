@@ -80,7 +80,7 @@ jobs:
       JITSI_BASE_URL: https://meet.example.test
       APP_FRONTEND_URL: http://localhost:5173
       MAIL_TRANSPORT: json
-      MAIL_FROM: NexusHR Tests <no-reply@example.test>
+      MAIL_FROM: Dawam Tests <no-reply@example.test>
       THROTTLE_DISABLED: 'false'
 
     steps:

@@ -1,4 +1,4 @@
-# 🔐 Security testing — NexusHR Backend
+# 🔐 Security testing — Dawam Backend
 
 This file lists every security test of the backend, what threat it covers, how it is tested and what
 happened in the latest run. Each row is mapped to a category of the **OWASP Top 10 (2021)**.

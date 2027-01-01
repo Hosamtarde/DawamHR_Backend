@@ -22,7 +22,7 @@ const MUTED_COLOR = 'FF6B7A91';
 export class ExcelService {
   async build(report: ReportResult): Promise<Buffer> {
     const workbook = new Workbook();
-    workbook.creator = 'NexusHR';
+    workbook.creator = 'Dawam';
     workbook.created = new Date();
 
     const sheet = workbook.addWorksheet('Report', {

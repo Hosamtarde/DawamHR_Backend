@@ -132,7 +132,7 @@ describe('RecruitmentService', () => {
         RecruitmentStatus.INTERVIEW_SCHEDULED,
       );
       expect(saved.meeting_url).toMatch(
-        /^https:\/\/meet\.example\.test\/nexushr-6-[0-9a-f]{16}$/,
+        /^https:\/\/meet\.example\.test\/dawam-6-[0-9a-f]{16}$/,
       );
       expect(saved.reminder_sent_at).toBeNull();
       expect(events[0]).toMatchObject({
@@ -143,15 +143,13 @@ describe('RecruitmentService', () => {
 
     it('keeps the same room when the interview is moved', async () => {
       stored.application_status = RecruitmentStatus.INTERVIEW_SCHEDULED;
-      stored.meeting_url = 'https://meet.example.test/nexushr-6-aaaa';
+      stored.meeting_url = 'https://meet.example.test/dawam-6-aaaa';
 
       const saved = await service.scheduleInterview(6, {
         interview_at: '2026-12-05T09:30:00Z',
       });
 
-      expect(saved.meeting_url).toBe(
-        'https://meet.example.test/nexushr-6-aaaa',
-      );
+      expect(saved.meeting_url).toBe('https://meet.example.test/dawam-6-aaaa');
       expect(events[0].payload).toMatchObject({ rescheduled: true });
     });
 
