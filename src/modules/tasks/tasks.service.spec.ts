@@ -15,7 +15,12 @@ describe('TasksService', () => {
   let created: Record<string, unknown>[];
   let events: { name: string; payload: Record<string, unknown> }[];
   let subtree: number[];
-  let assignees: { user_id: number; completion_percentage: number }[];
+  let assignees: {
+    task_id: number;
+    user_id: number;
+    completion_percentage: number;
+    user: Record<string, unknown>;
+  }[];
   let deleted: [string, unknown][];
   let activeUsers: number[];
   let service: TasksService;
@@ -30,16 +35,36 @@ describe('TasksService', () => {
     task_status: TaskStatus.TODO,
   };
 
+  const assignment = (
+    userId: number,
+    completion = 0,
+    taskId = task.task_id,
+  ) => ({
+    task_id: taskId,
+    user_id: userId,
+    completion_percentage: completion,
+    user: {
+      user_id: userId,
+      first_name: `First${userId}`,
+      last_name: `Last${userId}`,
+      profile_image: userId === 7 ? 'seven.png' : undefined,
+    },
+  });
+
+  const person = (userId: number) => ({
+    user_id: userId,
+    first_name: `First${userId}`,
+    last_name: `Last${userId}`,
+    profile_image: userId === 7 ? 'seven.png' : null,
+  });
+
   beforeEach(() => {
     tasks = repoStub();
     assigned = repoStub();
     created = [];
     events = [];
     subtree = [];
-    assignees = [
-      { user_id: 7, completion_percentage: 0 },
-      { user_id: 8, completion_percentage: 0 },
-    ];
+    assignees = [assignment(7), assignment(8)];
 
     tasks.findOne.mockImplementation(
       ({ where }: { where: { task_id: number } }) =>
@@ -235,10 +260,80 @@ describe('TasksService', () => {
         page: 1,
         limit: 10,
       });
-      expect(result.data).toEqual([task]);
+      expect(result.data).toEqual([
+        { ...task, assignees: [person(7), person(8)], progress: 0 },
+      ]);
       expect(assigned.findAndCount.mock.calls[0][0]).toMatchObject({
         where: { user_id: 7 },
       });
+    });
+  });
+
+  describe('assignees and progress', () => {
+    const page = { page: 1, limit: 10 };
+
+    it('loads the assignees of the whole page with one query', async () => {
+      assignees = [assignment(7, 60), assignment(8, 65), assignment(9, 100, 5)];
+      tasks.findAndCount.mockResolvedValue([
+        [
+          { ...task, task_id: 6 },
+          { ...task, task_id: 5 },
+          { ...task, task_id: 4 },
+        ],
+        3,
+      ]);
+
+      const result = await service.findAll(1, Role.HR_ADMIN, page);
+
+      expect(
+        result.data.map(({ task_id, assignees: people, progress }) => ({
+          task_id,
+          people,
+          progress,
+        })),
+      ).toEqual([
+        { task_id: 6, people: [], progress: 0 },
+        { task_id: 5, people: [person(9)], progress: 100 },
+        { task_id: 4, people: [person(7), person(8)], progress: 62.5 },
+      ]);
+      expect(assigned.find).toHaveBeenCalledTimes(1);
+      expect(assigned.find.mock.calls[0][0]).toMatchObject({
+        where: { task_id: { value: [6, 5, 4] } },
+      });
+    });
+
+    it('adds them to the list of a manager', async () => {
+      subtree = [2, 7];
+      tasks.createQueryBuilder.mockReturnValue(
+        chainStub({ getManyAndCount: [[task], 1] }).builder,
+      );
+      const result = await service.findAll(2, Role.MANAGER, page);
+      expect(result.data[0]).toMatchObject({
+        assignees: [person(7), person(8)],
+        progress: 0,
+      });
+    });
+
+    it('does not query the assignees of an empty page', async () => {
+      const result = await service.findAll(1, Role.HR_ADMIN, page);
+      expect(result.data).toEqual([]);
+      expect(assigned.find).not.toHaveBeenCalled();
+    });
+
+    it('adds them to a single task', async () => {
+      assignees = [assignment(7, 100), assignment(8, 25)];
+      await expect(service.findOne(4, 1, Role.HR_ADMIN)).resolves.toEqual({
+        ...task,
+        assignees: [person(7), person(8)],
+        progress: 62.5,
+      });
+    });
+
+    it('returns no assignees and 0 for a task without assignments', async () => {
+      assignees = [];
+      await expect(service.findOne(4, 1, Role.HR_ADMIN)).resolves.toMatchObject(
+        { assignees: [], progress: 0 },
+      );
     });
   });
 

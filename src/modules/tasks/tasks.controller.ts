@@ -27,6 +27,7 @@ import {
 } from '../../common/decorators/api-docs.decorator';
 import {
   AssignedTaskResponseDto,
+  TaskDetailResponseDto,
   TaskListItemResponseDto,
   TaskResponseDto,
   TaskWithAssignerResponseDto,
@@ -97,7 +98,7 @@ export class TasksController {
   })
   @ApiParam({ name: 'id', type: 'integer', description: 'Task id' })
   @ApiSuccessResponse({
-    type: TaskWithAssignerResponseDto,
+    type: TaskDetailResponseDto,
     description: 'The task',
   })
   @ApiErrorResponses({

@@ -8,6 +8,7 @@ describe('Tasks (e2e)', () => {
   let ctx: E2eContext;
   let api: Api;
   let org: Org;
+  let factory: Factory;
   let taskId: number;
 
   const newTask = (assignees: number[]) => ({
@@ -22,7 +23,8 @@ describe('Tasks (e2e)', () => {
     ctx = await createE2eContext();
     api = new Api(ctx);
     await cleanDatabase(ctx.dataSource);
-    org = await new Factory(ctx.dataSource).org();
+    factory = new Factory(ctx.dataSource);
+    org = await factory.org();
     await api.prepare(
       org.hr,
       org.manager,
@@ -223,6 +225,110 @@ describe('Tasks (e2e)', () => {
     expect(message(res)).toBe(
       'These assignees do not exist or are inactive: 999999',
     );
+  });
+
+  describe('assignees and progress', () => {
+    interface TaskView {
+      task_id: number;
+      assignees: Record<string, unknown>[];
+      progress: number;
+    }
+    let sharedId: number;
+    let outsiderTaskId: number;
+    let unassignedId: number;
+
+    const person = (user: SeededUser) => ({
+      user_id: user.user_id,
+      first_name: user.first_name,
+      last_name: user.last_name,
+      profile_image: null,
+    });
+
+    const listFor = async (user: SeededUser) =>
+      data<{ data: TaskView[]; total: number }>(
+        await api.by(user, 'get', '/tasks?limit=100').expect(200),
+      );
+
+    const fromList = async (user: SeededUser, id: number) =>
+      (await listFor(user)).data.find((task) => task.task_id === id);
+
+    beforeAll(async () => {
+      const shared = await factory.task({
+        assignedBy: org.manager.user_id,
+        assignees: [
+          { userId: org.employee.user_id, completion: 60 },
+          { userId: org.employee2.user_id, completion: 65 },
+        ],
+      });
+      const other = await factory.task({
+        assignedBy: org.otherManager.user_id,
+        assignees: [{ userId: org.outsider.user_id, completion: 100 }],
+      });
+      const unassigned = await factory.task({
+        assignedBy: org.hr.user_id,
+        assignees: [],
+      });
+      sharedId = shared.task_id;
+      outsiderTaskId = other.task_id;
+      unassignedId = unassigned.task_id;
+    });
+
+    it('shows every assignee and the average to HR, the manager and an assignee', async () => {
+      const expected = {
+        assignees: [person(org.employee), person(org.employee2)],
+        progress: 62.5,
+      };
+      for (const user of [org.hr, org.manager, org.employee]) {
+        const listed = await fromList(user, sharedId);
+        const detail = data<TaskView>(
+          await api.by(user, 'get', `/tasks/${sharedId}`).expect(200),
+        );
+        for (const task of [listed, detail]) {
+          // toEqual: no e-mail, phone or role of an assignee may appear
+          expect({
+            assignees: task?.assignees,
+            progress: task?.progress,
+          }).toEqual(expected);
+        }
+      }
+    });
+
+    it('returns an empty list and 0 for a task without assignees', async () => {
+      const expected = { assignees: [], progress: 0 };
+      expect(await fromList(org.hr, unassignedId)).toMatchObject(expected);
+      const detail = await api
+        .by(org.hr, 'get', `/tasks/${unassignedId}`)
+        .expect(200);
+      expect(data(detail)).toMatchObject(expected);
+    });
+
+    it('keeps the scoping of the list', async () => {
+      expect(await fromList(org.hr, outsiderTaskId)).toMatchObject({
+        assignees: [person(org.outsider)],
+        progress: 100,
+      });
+      expect(await fromList(org.otherManager, outsiderTaskId)).toBeDefined();
+      for (const user of [org.manager, org.employee]) {
+        expect(await fromList(user, outsiderTaskId)).toBeUndefined();
+        await api.by(user, 'get', `/tasks/${outsiderTaskId}`).expect(403);
+      }
+      for (const user of [org.otherManager, org.outsider]) {
+        expect(await fromList(user, sharedId)).toBeUndefined();
+      }
+    });
+
+    it('counts tasks, not assignees, in the pagination', async () => {
+      const { total } = await listFor(org.hr);
+      const page = data<{ data: TaskView[]; total: number; limit: number }>(
+        await api.by(org.hr, 'get', '/tasks?page=1&limit=3').expect(200),
+      );
+      expect(page).toMatchObject({ total, limit: 3 });
+      expect(page.data.map((task) => task.task_id)).toEqual([
+        unassignedId,
+        outsiderTaskId,
+        sharedId,
+      ]);
+    });
   });
 
   it('deletes a task with its assignments', async () => {

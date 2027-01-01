@@ -1,6 +1,15 @@
 # Backend changes for the frontend (branch fix/test-findings)
 
-**The API contract is unchanged.** No route, query parameter, request field, response field, enum value, pagination shape, the `{ success, data, timestamp }` wrapper, the error shape, or the auth / refresh / chat credential contract was renamed, removed or moved. The only changes are status codes, messages, access rules and which rows are returned, listed below.
+**The API contract is unchanged.** No route, query parameter, request field, response field, enum value, pagination shape, the `{ success, data, timestamp }` wrapper, the error shape, or the auth / refresh / chat credential contract was renamed, removed or moved. The only changes are status codes, messages, access rules and which rows are returned, listed below, plus the added task fields under "Added fields".
+
+## Added fields
+
+`GET /tasks` (every item) and `GET /tasks/:id` have two new fields. Nothing else in these responses changed, and the other task routes are unchanged.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `assignees` | array of `{ user_id, first_name, last_name, profile_image }` | Everyone the task is assigned to, ordered by `user_id`. `[]` when nobody is assigned. `profile_image` can be `null` |
+| `progress` | number, 0 to 100 | The average progress of the assignees, rounded to one decimal like `avgCompletion` in the tasks report. `0` when nobody is assigned |
 
 ## Status codes and messages
 

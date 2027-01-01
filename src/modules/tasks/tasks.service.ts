@@ -11,6 +11,7 @@ import { TaskEntity } from './task.entity';
 import { AssignedTaskEntity } from './assigned-task.entity';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
+import { TaskAssigneeResponseDto } from './dto/task-response.dto';
 import { TaskStatus, Role } from '../../common/enums/enums';
 import { PaginationDto } from '../../common/dto/pagination.dto';
 import { PaginatedResult } from '../../common/interfaces/paginated-result.interface';
@@ -23,6 +24,12 @@ import {
   canManageTask,
   canViewTask,
 } from './task-access.helper';
+import { averageProgress } from './task-progress.helper';
+
+export type TaskWithAssignees = TaskEntity & {
+  assignees: TaskAssigneeResponseDto[];
+  progress: number;
+};
 
 @Injectable()
 export class TasksService {
@@ -83,7 +90,7 @@ export class TasksService {
     userId: number,
     role: Role,
     paginationDto: PaginationDto,
-  ): Promise<PaginatedResult<TaskEntity>> {
+  ): Promise<PaginatedResult<TaskWithAssignees>> {
     const { page, limit } = paginationDto;
 
     if (role === Role.HR_ADMIN) {
@@ -93,7 +100,12 @@ export class TasksService {
         skip: (page - 1) * limit,
         take: limit,
       });
-      return buildPaginatedResult(data, total, page, limit);
+      return buildPaginatedResult(
+        await this.withAssignees(data),
+        total,
+        page,
+        limit,
+      );
     }
 
     if (role === Role.MANAGER) {
@@ -115,7 +127,12 @@ export class TasksService {
         .take(limit)
         .getManyAndCount();
 
-      return buildPaginatedResult(data, total, page, limit);
+      return buildPaginatedResult(
+        await this.withAssignees(data),
+        total,
+        page,
+        limit,
+      );
     }
 
     const [assignments, total] =
@@ -127,14 +144,19 @@ export class TasksService {
         take: limit,
       });
 
-    const data = assignments.map((a) => a.task);
+    const data = await this.withAssignees(assignments.map((a) => a.task));
     return buildPaginatedResult(data, total, page, limit);
   }
 
-  async findOne(id: number, viewerId: number, role: Role): Promise<TaskEntity> {
+  async findOne(
+    id: number,
+    viewerId: number,
+    role: Role,
+  ): Promise<TaskWithAssignees> {
     const task = await this.findTaskOrFail(id);
     await this.assertCanView(task, viewerId, role);
-    return task;
+    const [withAssignees] = await this.withAssignees([task]);
+    return withAssignees;
   }
 
   async update(
@@ -226,6 +248,61 @@ export class TasksService {
     await this.dataSource.transaction(async (manager) => {
       await manager.delete(AssignedTaskEntity, { task_id: id });
       await manager.delete(TaskEntity, { task_id: id });
+    });
+  }
+
+  /**
+   * Adds the assignees and the average progress to tasks the viewer may
+   * already see, with one query for the whole page.
+   */
+  private async withAssignees(
+    tasks: TaskEntity[],
+  ): Promise<TaskWithAssignees[]> {
+    if (!tasks.length) {
+      return [];
+    }
+
+    const rows = await this.assignedTasksRepository.find({
+      where: { task_id: In(tasks.map((task) => task.task_id)) },
+      relations: { user: true },
+      select: {
+        task_id: true,
+        user_id: true,
+        completion_percentage: true,
+        user: {
+          user_id: true,
+          first_name: true,
+          last_name: true,
+          profile_image: true,
+        },
+      },
+      order: { task_id: 'ASC', user_id: 'ASC' },
+    });
+
+    const byTask = new Map<number, AssignedTaskEntity[]>();
+    for (const row of rows) {
+      const group = byTask.get(row.task_id);
+      if (group) {
+        group.push(row);
+      } else {
+        byTask.set(row.task_id, [row]);
+      }
+    }
+
+    return tasks.map((task) => {
+      const assignments = byTask.get(task.task_id) ?? [];
+      return {
+        ...task,
+        assignees: assignments.map(({ user }) => ({
+          user_id: user.user_id,
+          first_name: user.first_name,
+          last_name: user.last_name,
+          profile_image: user.profile_image ?? null,
+        })),
+        progress: averageProgress(
+          assignments.map((row) => Number(row.completion_percentage)),
+        ),
+      };
     });
   }
 
