@@ -1,4 +1,5 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
+import { QueryFailedError } from 'typeorm';
 import { LeaveTypesService } from './leave-types.service';
 import { PaymentType } from '../../common/enums/enums';
 import { repoStub, RepoStub } from '../../../test/support/unit';
@@ -78,6 +79,25 @@ describe('LeaveTypesService', () => {
     await expect(service.remove(1)).resolves.toEqual({
       message: 'Leave type #1 deleted successfully',
     });
+  });
+
+  it('answers 409 when a balance or a request still uses the type', async () => {
+    repo.remove.mockRejectedValue(
+      new QueryFailedError('DELETE', [], {
+        code: 'ER_ROW_IS_REFERENCED_2',
+      } as never),
+    );
+    await expect(service.remove(1)).rejects.toThrow(
+      new ConflictException('This leave type is in use and cannot be deleted'),
+    );
+  });
+
+  it('passes any other database error through', async () => {
+    const error = new QueryFailedError('DELETE', [], {
+      code: 'ER_LOCK_DEADLOCK',
+    } as never);
+    repo.remove.mockRejectedValue(error);
+    await expect(service.remove(1)).rejects.toBe(error);
   });
 
   it('pages the list in id order', async () => {

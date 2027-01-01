@@ -9,6 +9,7 @@
 | `DELETE /tasks/:id` (task with assignees) | 500 | 200, the task and its assignments are deleted |
 | `DELETE /departments/:id` (department still has employees) | 500 | 409 `Department #<id> still has <n> employee(s). Move them to another department first.` |
 | `DELETE /departments/:id` (still referenced elsewhere, e.g. by an evaluation plan) | 500 | 409 `Department #<id> is still in use and cannot be deleted` |
+| `DELETE /leave-types/:id` (used by a leave balance or a leave request) | 500 | 409 `This leave type is in use and cannot be deleted` |
 | `POST /departments`, `PUT /departments/:id` with an unknown `manager_id` | 500 | 400 `User #<id> does not exist` |
 | `POST /employees`, `PUT /employees/:id` with an unknown `department_id` | 500 | 400 `Department #<id> does not exist` |
 | `POST /tasks`, `PUT /tasks/:id` with duplicate `assigned_user_ids` | 500 | 400 `assigned_user_ids must not contain duplicates` |

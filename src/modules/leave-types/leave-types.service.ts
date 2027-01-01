@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { QueryFailedError, Repository } from 'typeorm';
 import { LeaveTypeEntity } from './leave-type.entity';
 import { CreateLeaveTypeDto } from './dto/create-leave-type.dto';
 import { UpdateLeaveTypeDto } from './dto/update-leave-type.dto';
@@ -94,7 +94,22 @@ export class LeaveTypesService {
   async remove(id: number): Promise<{ message: string }> {
     const leaveType = await this.findOne(id);
 
-    await this.leaveTypesRepository.remove(leaveType);
+    try {
+      await this.leaveTypesRepository.remove(leaveType);
+    } catch (error) {
+      // still referenced by a leave balance or a request
+      if (
+        error instanceof QueryFailedError &&
+        /ER_ROW_IS_REFERENCED/.test(
+          String((error.driverError as { code?: string }).code),
+        )
+      ) {
+        throw new ConflictException(
+          'This leave type is in use and cannot be deleted',
+        );
+      }
+      throw error;
+    }
 
     this.logger.warn(`Leave type #${id} ("${leaveType.type_name}") deleted`);
 

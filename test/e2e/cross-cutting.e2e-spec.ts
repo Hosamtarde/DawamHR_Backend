@@ -273,7 +273,35 @@ describe('Cross-cutting behaviour (e2e)', () => {
       await api
         .by(org.hr, 'delete', `/leave-types/${created.leave_type_id}`)
         .expect(200);
+      await api
+        .by(org.hr, 'get', `/leave-types/${created.leave_type_id}`)
+        .expect(404);
     });
+
+    it.each(['balance', 'request'])(
+      'refuses to delete a leave type used by a leave %s with 409',
+      async (usedBy) => {
+        const { leave_type_id: leaveTypeId } = await factory.leaveType();
+        const userId = org.employee.user_id;
+        if (usedBy === 'balance') {
+          await factory.leaveBalance({ userId, leaveTypeId, year: 2026 });
+        } else {
+          await factory.leaveRequest({
+            userId,
+            leaveTypeId,
+            start: '2026-05-03',
+            end: '2026-05-04',
+          });
+        }
+        const res = await api
+          .by(org.hr, 'delete', `/leave-types/${leaveTypeId}`)
+          .expect(409);
+        expect(message(res)).toBe(
+          'This leave type is in use and cannot be deleted',
+        );
+        await api.by(org.hr, 'get', `/leave-types/${leaveTypeId}`).expect(200);
+      },
+    );
   });
 
   describe('org chart', () => {

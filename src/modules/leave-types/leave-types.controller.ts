@@ -121,7 +121,7 @@ export class LeaveTypesController {
   @ApiErrorResponses({
     400: INVALID_ID,
     404: 'The leave type does not exist',
-    500: 'The leave type is still used by a balance or a request',
+    409: 'The leave type is still used by a balance or a request',
   })
   @Delete(':id')
   remove(@Param('id', ParseIntPipe) id: number) {
