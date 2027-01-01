@@ -147,11 +147,11 @@ describe('ChatbotDirectRoomListener', () => {
       const [english, arabic, ...rest] = WELCOME_MESSAGES;
       expect(rest).toEqual([]);
       expect(english).toBe(
-        'Hi! I am the NexusHR assistant. Ask me about your leave balance, requests, tasks, attendance or payslips.',
+        'Hi! I am the Dawam assistant. Ask me about your leave balance, requests, tasks, attendance or payslips.',
       );
       expect(english).not.toMatch(ARABIC);
       expect(arabic).toMatch(/^[\u0600-\u06FF]/);
-      expect(arabic).toContain('NexusHR');
+      expect(arabic).toContain('\u062F\u0648\u0627\u0645');
       expect(arabic).not.toContain('\n');
     });
 

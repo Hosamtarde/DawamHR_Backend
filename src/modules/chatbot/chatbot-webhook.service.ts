@@ -46,7 +46,7 @@ export const WEBHOOK_REPLIES: Record<
 > = {
   en: {
     NOT_LINKED:
-      'Your chat account is not linked to a NexusHR account. Please contact HR.',
+      'Your chat account is not linked to a Dawam account. Please contact HR.',
     TOO_MANY:
       'You are sending too many messages. Please try again in a minute.',
     STILL_WORKING:
@@ -57,7 +57,7 @@ export const WEBHOOK_REPLIES: Record<
   },
   ar: {
     NOT_LINKED:
-      '\u062D\u0633\u0627\u0628\u0643 \u0641\u064A \u0627\u0644\u062F\u0631\u062F\u0634\u0629 \u063A\u064A\u0631 \u0645\u0631\u0628\u0648\u0637 \u0628\u062D\u0633\u0627\u0628 NexusHR. \u064A\u0631\u062C\u0649 \u0627\u0644\u062A\u0648\u0627\u0635\u0644 \u0645\u0639 \u0627\u0644\u0645\u0648\u0627\u0631\u062F \u0627\u0644\u0628\u0634\u0631\u064A\u0629.',
+      '\u062D\u0633\u0627\u0628\u0643 \u0641\u064A \u0627\u0644\u062F\u0631\u062F\u0634\u0629 \u063A\u064A\u0631 \u0645\u0631\u0628\u0648\u0637 \u0628\u062D\u0633\u0627\u0628 \u0641\u064A \u0646\u0638\u0627\u0645 \u062F\u0648\u0627\u0645. \u064A\u0631\u062C\u0649 \u0627\u0644\u062A\u0648\u0627\u0635\u0644 \u0645\u0639 \u0627\u0644\u0645\u0648\u0627\u0631\u062F \u0627\u0644\u0628\u0634\u0631\u064A\u0629.',
     TOO_MANY:
       '\u0623\u0646\u062A \u062A\u0631\u0633\u0644 \u0631\u0633\u0627\u0626\u0644 \u0643\u062B\u064A\u0631\u0629. \u064A\u0631\u062C\u0649 \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629 \u0628\u0639\u062F \u062F\u0642\u064A\u0642\u0629.',
     STILL_WORKING:
@@ -227,7 +227,7 @@ export class ChatbotWebhookService {
     }
   }
 
-  /** The active NexusHR user linked to this Rocket.Chat account, if any. */
+  /** The active Dawam user linked to this Rocket.Chat account, if any. */
   private async findUser(
     chatUserId: string,
   ): Promise<AuthenticatedUser | null> {

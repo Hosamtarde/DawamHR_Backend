@@ -6,7 +6,7 @@ import { RocketChatService } from '../../src/modules/rocketchat/rocketchat.servi
 /**
  * RocketChatService.login against a real local HTTP server, for the replies
  * that are not Rocket.Chat JSON: a proxy error page, an empty body or a
- * truncated document. Login to NexusHR must never fail because of them.
+ * truncated document. Login to Dawam must never fail because of them.
  */
 describe('RocketChatService.login with non-JSON replies', () => {
   let server: Server;

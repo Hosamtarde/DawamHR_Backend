@@ -203,7 +203,7 @@ describe('Recruitment (e2e)', () => {
       );
       expect(scheduled.meeting_url).toMatch(
         new RegExp(
-          `^https://meet\\.example\\.test/nexushr-${applicationId}-[0-9a-f]{16}$`,
+          `^https://meet\\.example\\.test/dawam-${applicationId}-[0-9a-f]{16}$`,
         ),
       );
 

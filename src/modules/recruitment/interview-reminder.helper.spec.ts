@@ -64,7 +64,7 @@ describe('interview reminder helper', () => {
       email: 'ahmad@test.com',
       applied_position: 'Software Engineer',
       interview_at: new Date('2026-11-20T10:30:00.000Z'),
-      meeting_url: 'https://meet.jit.si/nexushr-7-abc',
+      meeting_url: 'https://meet.jit.si/dawam-7-abc',
     };
 
     it('maps the application to a reminder event', () => {
@@ -74,7 +74,7 @@ describe('interview reminder helper', () => {
         email: 'ahmad@test.com',
         position: 'Software Engineer',
         interviewAt: new Date('2026-11-20T10:30:00.000Z'),
-        meetingUrl: 'https://meet.jit.si/nexushr-7-abc',
+        meetingUrl: 'https://meet.jit.si/dawam-7-abc',
       });
     });
 
